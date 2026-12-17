@@ -1,15 +1,15 @@
 package main
 
 import (
-    "fmt"
-    "net/http"
+	"fmt"
+	"net/http"
 )
 
 func helloHandler(w http.ResponseWriter, r *http.Request) {
-    fmt.Fprintln(w, "Hello from Jenkins CI/CD!")
+	fmt.Fprintln(w, "Hello from Jenkins CI/CD! Version 2")
 }
 
 func main() {
-    http.HandleFunc("/", helloHandler)
-    http.ListenAndServe(":8080", nil)
+	http.HandleFunc("/", helloHandler)
+	http.ListenAndServe(":8080", nil)
 }
