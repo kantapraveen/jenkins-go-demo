@@ -16,7 +16,7 @@ func TestHelloHandler(t *testing.T) {
         t.Errorf("Expected status 200, got %d", rec.Code)
     }
 
-    expected := "Hello from Jenkins CI/CD!\n"
+    expected := "Hello from Jenkins CI/CD! Version 3\n"
 
     if rec.Body.String() != expected {
         t.Errorf("Expected %q, got %q", expected, rec.Body.String())
