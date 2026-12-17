@@ -29,15 +29,38 @@ pipeline {
             }
         }
 
+
         stage('Docker Build') {
             steps {
                 sh '''
                     docker build \
-                        -t jenkins-go-demo:${BUILD_NUMBER} \
-                        -t jenkins-go-demo:latest .
+                        -t kssp896/jenkins-go-demo:${BUILD_NUMBER} \
+                        -t kssp896/jenkins-go-demo:latest .
                 '''
             }
-}
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login \
+                            -u "$DOCKER_USER" --password-stdin
+
+                        docker push kssp896/jenkins-go-demo:${BUILD_NUMBER}
+                        docker push kssp896/jenkins-go-demo:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
