@@ -6,7 +6,7 @@ import (
 )
 
 func helloHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "Hello from Jenkins CI/CD! Version 2")
+	fmt.Fprintln(w, "Hello from Jenkins CI/CD! Version 3")
 }
 
 func main() {
