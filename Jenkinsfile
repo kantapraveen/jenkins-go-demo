@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_HOST = 'tcp://host.docker.internal:2375'
+    }
+
     stages {
 
         stage('Verify Environment') {
@@ -24,6 +28,16 @@ pipeline {
                 sh 'go build -o app .'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build \
+                        -t jenkins-go-demo:${BUILD_NUMBER} \
+                        -t jenkins-go-demo:latest .
+                '''
+            }
+}
     }
 
     post {
