@@ -23,6 +23,19 @@ pipeline {
     }
 
     stages {
+        stage('Identify Branch') {
+            steps {
+                echo "Current Branch: ${env.BRANCH_NAME}"
+
+                script {
+                    if (env.BRANCH_NAME == 'master') {
+                        echo 'Running main branch pipeline'
+                    } else {
+                        echo 'Running feature branch pipeline'
+                    }
+                }
+            }
+        }
 
         stage('Verify Environment') {
             steps {
@@ -80,8 +93,13 @@ pipeline {
 
         stage('Docker Push') {
             when {
-                expression {
-                    return params.PUSH_IMAGE
+                allOf {
+                    expression {
+                        return params.PUSH_IMAGE
+                    }
+                    expression {
+                        return env.BRANCH_NAME == 'master'
+                    }
                 }
             }
 
