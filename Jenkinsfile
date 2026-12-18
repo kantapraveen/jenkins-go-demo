@@ -2,6 +2,22 @@
 pipeline {
     agent any
 
+
+    parameters {
+        choice(
+            name: 'DEPLOY_ENV',
+            choices: ['development', 'staging', 'production'],
+            description: 'Select the target environment'
+        )
+
+        booleanParam(
+            name: 'PUSH_IMAGE',
+            defaultValue: true,
+            description: 'Push Docker image to Docker Hub?'
+        )
+    }
+
+
     environment {
         DOCKER_HOST = 'tcp://host.docker.internal:2375'
     }
@@ -15,6 +31,14 @@ pipeline {
             }
         }
 
+        stage('Show Build Configuration') {
+            steps {
+                echo "Build Number: ${BUILD_NUMBER}"
+                echo "Job Name: ${JOB_NAME}"
+                echo "Deployment Environment: ${params.DEPLOY_ENV}"
+                echo "Push Docker Image: ${params.PUSH_IMAGE}"
+            }
+        }
         stage('Test') {
             steps {
                 echo 'Running Go unit tests...'
@@ -41,6 +65,12 @@ pipeline {
         }
 
         stage('Docker Push') {
+            when {
+                expression {
+                    return params.PUSH_IMAGE
+                }
+            }
+
             steps {
                 withCredentials([
                     usernamePassword(
