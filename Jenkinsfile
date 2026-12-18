@@ -36,7 +36,7 @@ pipeline {
                 }
             }
         }
-        
+
         stage('Verify Environment') {
             steps {
                 sh 'go version'
@@ -93,8 +93,13 @@ pipeline {
 
         stage('Docker Push') {
             when {
-                expression {
-                    return params.PUSH_IMAGE
+                allOf {
+                    expression {
+                        return params.PUSH_IMAGE
+                    }
+                    expression {
+                        return env.BRANCH_NAME == 'master'
+                    }
                 }
             }
 
