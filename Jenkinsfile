@@ -39,12 +39,26 @@ pipeline {
                 echo "Push Docker Image: ${params.PUSH_IMAGE}"
             }
         }
-        stage('Test') {
-            steps {
-                echo 'Running Go unit tests...'
-                sh 'go test -v ./...'
+        
+        stage('Quality Checks') {
+            parallel {
+
+                stage('Unit Tests') {
+                    steps {
+                        echo 'Running Go unit tests...'
+                        sh 'go test -v ./...'
+                    }
+                }
+
+                stage('Static Analysis') {
+                    steps {
+                        echo 'Running Go static analysis...'
+                        sh 'go vet ./...'
+                    }
+                }
             }
         }
+
 
         stage('Build') {
             steps {
