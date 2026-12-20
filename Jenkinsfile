@@ -73,13 +73,20 @@ pipeline {
         }
 
 
-        stage('Build') {
+       stage('Build') {
             steps {
                 echo 'Building Go application...'
                 sh 'go build -o app .'
             }
+            post {
+                success {
+                    archiveArtifacts(
+                        artifacts: 'app',
+                        fingerprint: true
+                    )
+                }
+            }
         }
-
 
         stage('Docker Build') {
             steps {
